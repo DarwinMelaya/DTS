@@ -35,6 +35,7 @@ const Outgoing = () => {
     purposeOfLetter: "",
     date: "",
     type: "",
+    deliveryMethod: "",
   });
   const [editDoc, setEditDoc] = useState(null);
   const [selectedYear, setSelectedYear] = useState("All");
@@ -154,6 +155,7 @@ const Outgoing = () => {
       formDataToSend.append("purposeOfLetter", editDoc.purposeOfLetter);
       formDataToSend.append("date", editDoc.date);
       formDataToSend.append("type", editDoc.type);
+      formDataToSend.append("deliveryMethod", editDoc.deliveryMethod || "");
 
       if (newFile) {
         formDataToSend.append("document", newFile);
@@ -198,6 +200,7 @@ const Outgoing = () => {
         purposeOfLetter: "",
         date: "",
         type: "",
+        deliveryMethod: "",
       });
       setNewFile(null);
 
@@ -235,6 +238,7 @@ const Outgoing = () => {
       purposeOfLetter: doc.purposeOfLetter,
       date: doc.date,
       type: doc.type,
+      deliveryMethod: doc.deliveryMethod || "",
     });
   };
 
@@ -433,7 +437,7 @@ const Outgoing = () => {
                     Agency
                   </th>
                   <th className="px-1 py-1 border border-gray-200 w-40">
-                    Name
+                    Sender Name
                   </th>
                   <th
                     className="px-1 py-1 border border-gray-200"
@@ -447,6 +451,9 @@ const Outgoing = () => {
 
                   <th className="px-1 py-1 border border-gray-200 w-40">
                     Date
+                  </th>
+                  <th className="px-1 py-1 border border-gray-200 w-40">
+                    Delivery Method
                   </th>
                   <th className="px-1 py-1 border border-gray-200 w-40">
                     Document
@@ -563,6 +570,9 @@ const Outgoing = () => {
                             day: "numeric",
                             year: "numeric",
                           })}
+                        </td>
+                        <td className="px-1 py-1 border border-gray-200 text-sm">
+                          {doc.deliveryMethod || "-"}
                         </td>
                         <td className="px-1 py-1 border border-gray-200 text-sm">
                           {doc.fileName}

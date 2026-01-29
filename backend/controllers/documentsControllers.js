@@ -13,16 +13,30 @@ const upload = multer({ storage: storage });
 const addDocument = async (req, res) => {
   try {
     const { agency, purposeOfLetter, date, name, code, type } = req.body;
+    const deliveryMethod =
+      req.body.deliveryMethod ??
+      req.body.delivery_method ??
+      req.body.deliverymethod;
+    console.log("[addDocument] req.body keys:", Object.keys(req.body || {}));
+    console.log("[addDocument] req.body.deliveryMethod:", deliveryMethod);
 
     if (!agency || !purposeOfLetter || !date || !code || !type) {
       return res.status(400).json({ message: "All fields are required." });
+    }
+    if (type === "outgoing" && !deliveryMethod) {
+      return res.status(400).json({
+        message: "Delivery Method is required for outgoing documents.",
+      });
     }
 
     let fileUrl = null;
     let fileName = null;
 
     if (req.file) {
-      const uploadResult = await uploadFile(req.file.buffer, req.file.originalname);
+      const uploadResult = await uploadFile(
+        req.file.buffer,
+        req.file.originalname,
+      );
       if (!uploadResult) {
         return res
           .status(500)
@@ -43,9 +57,14 @@ const addDocument = async (req, res) => {
       type,
       fileName,
       fileData: fileUrl, // Absolute path on the network share
+      deliveryMethod,
     });
 
     await document.save();
+    console.log(
+      "[addDocument] saved document.deliveryMethod:",
+      document.deliveryMethod,
+    );
 
     return res.status(201).json({
       message: "Document added successfully",
@@ -98,7 +117,8 @@ const deleteDocument = async (req, res) => {
  */
 const updateDocument = async (req, res) => {
   try {
-    const { agency, purposeOfLetter, date, name, code, type } = req.body;
+    const { agency, purposeOfLetter, date, name, code, type, deliveryMethod } =
+      req.body;
 
     if (!agency || !purposeOfLetter || !date || !code || !type) {
       return res.status(400).json({ message: "All fields are required." });
@@ -115,9 +135,13 @@ const updateDocument = async (req, res) => {
     document.name = name;
     document.code = code;
     document.type = type;
+    document.deliveryMethod = deliveryMethod;
 
     if (req.file) {
-      const uploadResult = await uploadFile(req.file.buffer, req.file.originalname);
+      const uploadResult = await uploadFile(
+        req.file.buffer,
+        req.file.originalname,
+      );
       if (!uploadResult) {
         return res.status(500).json({ message: "File upload failed!" });
       }
@@ -151,7 +175,9 @@ const downloadDocument = async (req, res) => {
 
     const filePath = path.resolve(document.fileData);
     if (!fs.existsSync(filePath)) {
-      return res.status(404).json({ message: "Stored file could not be located" });
+      return res
+        .status(404)
+        .json({ message: "Stored file could not be located" });
     }
 
     const downloadName = document.fileName || path.basename(filePath);

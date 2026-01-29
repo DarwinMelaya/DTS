@@ -72,6 +72,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
     purposeOfLetter: "",
     date: "",
     type: "outgoing",
+    deliveryMethod: "",
   });
 
   useEffect(() => {
@@ -147,6 +148,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
     formDataToSend.append("purposeOfLetter", formData.purposeOfLetter);
     formDataToSend.append("date", formData.date);
     formDataToSend.append("type", "outgoing");
+    formDataToSend.append("deliveryMethod", formData.deliveryMethod);
     formDataToSend.append("document", file);
 
     console.log(
@@ -170,6 +172,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
         purposeOfLetter: "",
         date: "",
         type: "outgoing",
+        deliveryMethod: "",
       });
       setFile(null);
       if (fileInputRef.current) {
@@ -238,6 +241,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
       purposeOfLetter: "",
       date: "",
       type: "outgoing",
+      deliveryMethod: "",
     });
     setFile(null);
     if (fileInputRef.current) {
@@ -309,7 +313,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
 
               <div>
                 <label className="text-gray-700 font-medium block mb-1">
-                  Name
+                  Sender Name
                 </label>
                 <div className="relative w-full">
                   <input
@@ -320,7 +324,7 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
                     onChange={handleChange}
                     type="text"
                     className="block w-full rounded-md px-2 py-2 border border-gray-300 bg-white"
-                    placeholder="Type receiver name"
+                    placeholder="Type sender name"
                   />
                   {isDropdownVisible && filteredReceivers.length > 0 && (
                     <ul
@@ -388,6 +392,23 @@ const AddOutgoingModal = ({ isOpen, onClose, onDocumentAdded }) => {
                   onChange={handleChange}
                   className="block w-full rounded-md px-2 py-2 border border-gray-300 bg-white"
                 />
+              </div>
+
+              <div>
+                <label className="text-gray-700 font-medium block mb-1">
+                  Delivery Method
+                </label>
+                <select
+                  name="deliveryMethod"
+                  value={formData.deliveryMethod}
+                  onChange={handleChange}
+                  className="block w-full rounded-md px-2 py-2 border border-gray-300 bg-white"
+                  required
+                >
+                  <option value="">Select delivery method</option>
+                  <option value="Email">Email</option>
+                  <option value="Physical Document">Physical Document</option>
+                </select>
               </div>
 
               <div>

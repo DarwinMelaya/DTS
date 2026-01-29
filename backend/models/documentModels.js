@@ -26,14 +26,18 @@ const documentSchema = new mongoose.Schema({
     required: true,
   },
   fileName: {
-    type: String, 
+    type: String,
     required: false,
   },
   fileData: {
     type: String, // Absolute path to the file on the network share
     required: false,
   },
-
+  deliveryMethod: {
+    type: String,
+    enum: ["Email", "Physical Document"],
+    required: false,
+  },
 });
 
 module.exports = mongoose.model("Document", documentSchema);
