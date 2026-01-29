@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useState, useEffect } from "react";
 import Layout from "./layout";
 import AddIncomingModal from "./AddIncomingModal";
+import EditDocumentModal from "./EditDocumentModal";
 
 import { X } from "lucide-react";
 
@@ -44,6 +45,7 @@ const Incoming = () => {
   const [newFile, setNewFile] = useState(null);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const itemsPerPage = 15;
 
@@ -144,100 +146,9 @@ const Incoming = () => {
     }, 3000);
   };
 
-  const saveEdit = async () => {
-    try {
-      console.log("Starting document update...");
-
-      const formDataToSend = new FormData();
-      formDataToSend.append("agency", editDoc.agency);
-      formDataToSend.append("name", editDoc.name);
-      formDataToSend.append("code", editDoc.code);
-      formDataToSend.append("purposeOfLetter", editDoc.purposeOfLetter);
-      formDataToSend.append("date", editDoc.date);
-      formDataToSend.append("type", editDoc.type);
-
-      if (newFile) {
-        formDataToSend.append("document", newFile);
-        console.log("New file added:", newFile.name);
-      } else {
-        console.log("No new file uploaded.");
-      }
-
-      console.log("FormData to send:");
-      for (let [key, value] of formDataToSend.entries()) {
-        console.log(`${key}:`, value);
-      }
-
-      const response = await axios.put(
-        `${API_BASE_URL}/api/document/update-document/${editDoc._id}`,
-        formDataToSend,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        },
-      );
-
-      console.log("Server response:", response.data);
-
-      setIncoming(
-        incoming.map((doc) =>
-          doc._id === editDoc._id ? response.data.document : doc,
-        ),
-      );
-      setFilteredDocs(
-        filteredDocs.map((doc) =>
-          doc._id === editDoc._id ? response.data.document : doc,
-        ),
-      );
-
-      setEditDoc(null);
-      setFormData({
-        agency: "",
-        name: "",
-        code: "",
-        purposeOfLetter: "",
-        date: "",
-        type: "",
-      });
-      setNewFile(null);
-
-      console.log("Document updated successfully!");
-      setNotification({
-        message: "Document updated successfully!",
-        type: "success",
-      });
-    } catch (error) {
-      console.error("Error updating document:", error);
-      if (error.response) {
-        console.error("Server Error Response:", error.response.data);
-      }
-
-      setNotification({
-        message: "Error updating document.",
-        type: "error",
-      });
-    }
-
-    setTimeout(() => {
-      setNotification(null);
-    }, 3000);
-  };
-
-  const handleFileChange = (e) => {
-    setNewFile(e.target.files[0]);
-  };
-
   const handleEdit = (doc) => {
     setEditDoc(doc);
-    setFormData({
-      agency: doc.agency,
-      name: doc.name,
-      code: doc.code,
-      purposeOfLetter: doc.purposeOfLetter,
-      date: doc.date,
-      type: doc.type,
-    });
+    setIsEditModalOpen(true);
   };
 
   const handlePrintPreview = () => {
@@ -428,6 +339,30 @@ const Incoming = () => {
 
         {filteredDocs.length > 0 ? (
           <>
+            <EditDocumentModal
+              isOpen={isEditModalOpen}
+              onClose={() => {
+                setIsEditModalOpen(false);
+                setEditDoc(null);
+                setNewFile(null);
+              }}
+              document={editDoc}
+              onUpdated={(updated) => {
+                setIncoming(
+                  incoming.map((d) => (d._id === updated._id ? updated : d)),
+                );
+                setFilteredDocs(
+                  filteredDocs.map((d) =>
+                    d._id === updated._id ? updated : d,
+                  ),
+                );
+                setNotification({
+                  message: "Document updated successfully!",
+                  type: "success",
+                });
+                setTimeout(() => setNotification(null), 3000);
+              }}
+            />
             <table className="min-w-full border border-gray-200 bg-white shadow-md rounded-lg">
               <thead className="bg-blue-500 text-white">
                 <tr>
@@ -464,138 +399,55 @@ const Incoming = () => {
                     key={doc._id}
                     className="border-b border-gray-200 hover:bg-gray-100 text-center"
                   >
-                    {editDoc && editDoc._id === doc._id ? (
-                      <>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="text"
-                            value={editDoc.agency}
-                            onChange={(e) =>
-                              setEditDoc({ ...editDoc, agency: e.target.value })
-                            }
-                            className="border p-1 w-40"
-                          />
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="text"
-                            value={editDoc.name}
-                            onChange={(e) =>
-                              setEditDoc({ ...editDoc, name: e.target.value })
-                            }
-                            className="border p-1 w-40"
-                          />
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="text"
-                            value={editDoc.purposeOfLetter}
-                            onChange={(e) =>
-                              setEditDoc({
-                                ...editDoc,
-                                purposeOfLetter: e.target.value,
-                              })
-                            }
-                            className="border p-1 w-40"
-                          />
-                        </td>
-                        <td className="px-1 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="text"
-                            value={editDoc.code}
-                            onChange={(e) =>
-                              setEditDoc({
-                                ...editDoc,
-                                code: e.target.value,
-                              })
-                            }
-                            className="border p-1 w-26"
-                          />
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="date"
-                            value={editDoc.date}
-                            onChange={(e) =>
-                              setEditDoc({ ...editDoc, date: e.target.value })
-                            }
-                            className="border p-1"
-                          />
-                        </td>
-                        <td className="px-1 py-1 border border-gray-200 text-sm">
-                          <input
-                            type="file"
-                            onChange={(e) => handleFileChange(e)}
-                            className="border p-1 w-36"
-                          />
-                        </td>
-
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
+                    <>
+                      <td className="px-4 py-1 border border-gray-200 text-sm">
+                        {doc.agency}
+                      </td>
+                      <td className="px-4 py-1 border border-gray-200 text-sm">
+                        {doc.name}
+                      </td>
+                      <td className="px-4 py-1 border border-gray-200 text-sm">
+                        {doc.purposeOfLetter}
+                      </td>
+                      <td className="px-1 py-1 border border-gray-200 text-sm">
+                        {doc.code}
+                      </td>
+                      <td className="px-4 py-1 border border-gray-200">
+                        {new Date(doc.date).toLocaleDateString("en-US", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </td>
+                      <td className="px-1 py-1 border border-gray-200 text-sm">
+                        {doc.fileName}
+                      </td>
+                      <td className="px-4 py-1 border-gray-200 text-sm text-center">
+                        <div className="flex justify-center items-center space-x-2">
                           <button
-                            onClick={saveEdit}
-                            className="bg-green-500 text-white px-2 py-1 rounded mr-2"
+                            onClick={() => handleEdit(doc)}
+                            className="bg-blue-500 text-white px-2 py-1 rounded"
                           >
-                            Save
+                            Edit
                           </button>
                           <button
-                            onClick={() => setEditDoc(null)}
-                            className="bg-gray-500 text-white px-2 py-1 rounded"
+                            onClick={() => {
+                              setSelectedDocId(doc._id);
+                              setIsOpen(true);
+                            }}
+                            className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition duration-150 ease-in-out"
                           >
-                            Cancel
+                            Delete
                           </button>
-                        </td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          {doc.agency}
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          {doc.name}
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200 text-sm">
-                          {doc.purposeOfLetter}
-                        </td>
-                        <td className="px-1 py-1 border border-gray-200 text-sm">
-                          {doc.code}
-                        </td>
-                        <td className="px-4 py-1 border border-gray-200">
-                          {new Date(doc.date).toLocaleDateString("en-US", {
-                            month: "long",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </td>
-                        <td className="px-1 py-1 border border-gray-200 text-sm">
-                          {doc.fileName}
-                        </td>
-                        <td className="px-4 py-1 border-gray-200 text-sm text-center">
-                          <div className="flex justify-center items-center space-x-2">
-                            <button
-                              onClick={() => handleEdit(doc)}
-                              className="bg-blue-500 text-white px-2 py-1 rounded"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => {
-                                setSelectedDocId(doc._id);
-                                setIsOpen(true);
-                              }}
-                              className="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50 transition duration-150 ease-in-out"
-                            >
-                              Delete
-                            </button>
-                            <button
-                              onClick={() => handlePreview(doc._id)}
-                              className="bg-green-500 text-white px-2 py-1 rounded"
-                            >
-                              Preview
-                            </button>
-                          </div>
-                        </td>
-                      </>
-                    )}
+                          <button
+                            onClick={() => handlePreview(doc._id)}
+                            className="bg-green-500 text-white px-2 py-1 rounded"
+                          >
+                            Preview
+                          </button>
+                        </div>
+                      </td>
+                    </>
                   </tr>
                 ))}
               </tbody>
